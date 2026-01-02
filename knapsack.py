@@ -1,38 +1,46 @@
-# Implementasi 0/1 Knapsack Backtracking - Dataset Medis Baru
-def solve_knapsack():
-    items = ["Oksigen", "Defibrillator", "Kursi Roda", "Stretcher", "Timbangan", 
-             "Termo", "Masker", "Lampu", "P3K", "Infus"]
-    weights = [15, 8, 12, 10, 7, 1, 0.8, 6, 3, 2]
-    profits = [35, 32, 28, 30, 29, 18, 20, 25, 15, 17]
-    M = 30
-    n = len(items)
-    
-    max_profit = 0
-    best_comb = []
+items = [
+    ("Tabung Oksigen Portable", 15, 35),
+    ("Defibrillator", 8, 32),
+    ("Kursi Roda", 12, 28),
+    ("Stretcher Lipat", 10, 30),
+    ("Timbangan Digital", 7, 29),
+    ("Termometer Digital", 1, 18),
+    ("Masker Medis (box)", 0.8, 20),
+    ("Lampu Operasi Portable", 6, 25),
+    ("Kotak P3K", 3, 15),
+    ("Cairan Infus", 2, 17)
+]
 
-    def backtrack(idx, current_w, current_p, selected):
-        nonlocal max_profit, best_comb
-        if current_w > M: return  # Pruning (B)
-        
-        if idx == n:
-            if current_p > max_profit:
-                max_profit = current_p
-                best_comb = list(selected)
-            return
+capacity = 30
+best_profit = 0
+best_combo = []
+current_combo = []
 
-        # Ambil Item (x=1)
-        selected.append(items[idx])
-        backtrack(idx + 1, current_w + weights[idx], current_p + profits[idx], selected)
-        selected.pop()
+def bt(i, weight, profit):
+    global best_profit, best_combo
 
-        # Tidak Ambil Item (x=0)
-        backtrack(idx + 1, current_w, current_p, selected)
+    if weight > capacity:
+        return  # PRUNING: stop jika melebihi kapasitas
 
-    backtrack(0, 0, 0, [])
-    
-    print(f"--- Output Program ---")
-    print(f"Nilai Maksimum: {max_profit}")
-    print(f"Daftar item terpilih: {', '.join(best_comb)}")
-    print(f"Total berat: {sum([weights[items.index(i)] for i in best_comb])} kg")
+    if i == len(items):
+        if profit > best_profit:
+            best_profit = profit
+            best_combo = current_combo.copy()
+        return
 
-solve_knapsack()
+    # Pilih item
+    current_combo.append(items[i][0])
+    bt(i+1, weight + items[i][1], profit + items[i][2])
+    current_combo.pop()
+
+    # Tidak pilih item
+    bt(i+1, weight, profit)
+
+bt(0, 0, 0)
+
+# Hitung total berat dari kombinasi terbaik
+total_weight = sum(it[1] for it in items if it[0] in best_combo)
+
+print("Skor Maksimum:", best_profit)
+print("Item Terpilih:", best_combo)
+print("Total Berat:", total_weight, "kg")
